@@ -1,5 +1,6 @@
 import { createApp } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
+import './styles/tokens.css'
 import App from './App.vue'
 import Dashboard from './views/Dashboard.vue'
 import Inventory from './views/Inventory.vue'
@@ -10,13 +11,15 @@ import Reports from './views/Reports.vue'
 
 const router = createRouter({
   history: createWebHistory(),
+  // Route meta drives the sidebar (AppSidebar) and the top bar title: title/section are i18n keys,
+  // icon is an AppIcon name. Declaration order is the sidebar order, so Demand sits with Operations.
   routes: [
-    { path: '/', component: Dashboard },
-    { path: '/inventory', component: Inventory },
-    { path: '/orders', component: Orders },
-    { path: '/demand', component: Demand },
-    { path: '/spending', component: Spending },
-    { path: '/reports', component: Reports }
+    { path: '/', component: Dashboard, meta: { title: 'nav.overview', icon: 'dashboard', section: 'nav.sectionOperations' } },
+    { path: '/inventory', component: Inventory, meta: { title: 'nav.inventory', icon: 'box', section: 'nav.sectionOperations' } },
+    { path: '/orders', component: Orders, meta: { title: 'nav.orders', icon: 'cart', section: 'nav.sectionOperations' } },
+    { path: '/demand', component: Demand, meta: { title: 'nav.demandForecast', icon: 'trending', section: 'nav.sectionOperations' } },
+    { path: '/spending', component: Spending, meta: { title: 'nav.finance', icon: 'wallet', section: 'nav.sectionFinance' } },
+    { path: '/reports', component: Reports, meta: { title: 'nav.reports', icon: 'chart', section: 'nav.sectionFinance' } }
   ]
 })
 
