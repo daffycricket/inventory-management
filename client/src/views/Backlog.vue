@@ -31,8 +31,8 @@
         <div class="card-header">
           <h3 class="card-title">Backlog Items</h3>
         </div>
-        <div v-if="backlogItems.length === 0" style="padding: 3rem; text-align: center;">
-          <p style="font-size: 1.125rem; color: #10b981; font-weight: 600;">
+        <div v-if="backlogItems.length === 0" class="empty-state">
+          <p class="empty-message">
             ✓ No backlog items - all orders can be fulfilled!
           </p>
         </div>
@@ -63,7 +63,7 @@
                   </span>
                 </td>
                 <td>
-                  <span :style="{ color: item.days_delayed > 7 ? '#ef4444' : '#f59e0b' }">
+                  <span :class="['days-delayed', { 'high-delay': item.days_delayed > 7 }]">
                     {{ item.days_delayed }} days
                   </span>
                 </td>
@@ -150,3 +150,26 @@ export default {
   }
 }
 </script>
+
+<style scoped>
+.empty-state {
+  padding: var(--space-12);
+  text-align: center;
+}
+
+.empty-message {
+  font-size: var(--text-lg);
+  color: var(--color-success);
+  font-weight: var(--weight-semibold);
+  margin: 0;
+}
+
+.days-delayed {
+  color: var(--color-warning);
+  font-variant-numeric: tabular-nums;
+}
+
+.days-delayed.high-delay {
+  color: var(--color-danger);
+}
+</style>

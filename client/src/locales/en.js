@@ -7,7 +7,16 @@ export default {
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
     companyName: 'Catalyst Components',
-    subtitle: 'Inventory Management System'
+    subtitle: 'Inventory Management System',
+    reports: 'Reports',
+    sectionOperations: 'Operations',
+    sectionFinance: 'Finance',
+    mainNavigation: 'Main navigation',
+    collapse: 'Collapse',
+    expandSidebar: 'Expand sidebar',
+    collapseSidebar: 'Collapse sidebar',
+    openNavigation: 'Open navigation',
+    toggleTheme: 'Toggle dark mode'
   },
 
   // Dashboard

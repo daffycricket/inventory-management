@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Factory Inventory Management - Documentation fonctionnelle et technique</title>
+<style>
+  :root {
+    --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --bg: #f8fafc;
+    --green: #10b981; --blue: #3b82f6; --yellow: #f59e0b; --red: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--ink); color: #fff; padding: 32px 48px; }
+  header h1 { margin: 0 0 4px; font-size: 26px; }
+  header p { margin: 0; color: #cbd5e1; }
+  nav { position: sticky; top: 0; background: #fff; border-bottom: 1px solid var(--line); padding: 10px 48px; display: flex; gap: 18px; flex-wrap: wrap; z-index: 10; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; }
+  nav a:hover { color: var(--ink); }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 48px 64px; }
+  section { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 24px 28px; margin-bottom: 24px; }
+  h2 { margin: 0 0 16px; font-size: 20px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  h3 { font-size: 16px; margin: 20px 0 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 4px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--bg); font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+  code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  pre { background: var(--ink); color: #e2e8f0; padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: 13px; line-height: 1.5; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; }
+  .card h4 { margin: 0 0 6px; font-size: 15px; }
+  .card p { margin: 0; color: var(--muted); font-size: 14px; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+  .ok { background: #d1fae5; color: #065f46; }
+  .warn { background: #fef3c7; color: #92400e; }
+  .ko { background: #fee2e2; color: #991b1b; }
+  .info { background: #dbeafe; color: #1e40af; }
+  .flow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .flow span.step { border: 1px solid var(--line); background: var(--bg); padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; }
+  .flow span.arrow { color: var(--muted); }
+  ul { padding-left: 20px; } li { margin: 3px 0; }
+  .muted { color: var(--muted); }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Factory Inventory Management System</h1>
+  <p>Documentation fonctionnelle et technique de l'application</p>
+</header>
+
+<nav>
+  <a href="#presentation">Présentation</a>
+  <a href="#fonctionnel">Fonctionnel</a>
+  <a href="#filtres">Filtres</a>
+  <a href="#regles">Règles métier</a>
+  <a href="#architecture">Architecture</a>
+  <a href="#api">API</a>
+  <a href="#donnees">Données</a>
+  <a href="#frontend">Frontend</a>
+  <a href="#exploitation">Exploitation</a>
+  <a href="#ecarts">Points d'attention</a>
+</nav>
+
+<main>
+
+<section id="presentation">
+  <h2>1. Présentation</h2>
+  <p>Application de démonstration de pilotage d'une usine de composants industriels (société fictive <em>Catalyst Components</em>) : suivi des stocks multi-entrepôts, des commandes clients, des prévisions de demande, des ruptures (backlog), des coûts et des performances.</p>
+  <div class="grid">
+    <div class="card"><h4>Public cible</h4><p>Responsable des opérations / supply chain (profil fictif « John Doe, Operations Manager »).</p></div>
+    <div class="card"><h4>Périmètre</h4><p>3 entrepôts (San Francisco, Londres, Tokyo), 5 catégories de produits, année 2025.</p></div>
+    <div class="card"><h4>Nature</h4><p>Démo sans base de données ni authentification réelle. Données mockées en lecture seule.</p></div>
+    <div class="card"><h4>Langues</h4><p>Anglais (USD) et japonais (JPY, taux fixe 1 USD = 150 JPY).</p></div>
+  </div>
+</section>
+
+<section id="fonctionnel">
+  <h2>2. Fonctionnalités par écran</h2>
+  <table>
+    <thead><tr><th>Écran</th><th>Route</th><th>Contenu</th><th>Filtres pris en compte</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Dashboard</strong></td><td><code>/</code></td>
+        <td>KPI (objectif de chiffre d'affaires, commandes, taux de service), santé des commandes (répartition par statut, livraison à l'heure, délai moyen), valeur du stock par catégorie, tendance des commandes, ruptures de stock, top 12 produits.</td>
+        <td>Tous (période, entrepôt, catégorie, statut)</td></tr>
+      <tr><td><strong>Inventory</strong></td><td><code>/inventory</code></td>
+        <td>Liste des SKU avec recherche par nom, tri par niveau de stock (bas, puis adéquat, puis en stock), fiche détail en modale (valeur, % du seuil).</td>
+        <td>Entrepôt, catégorie</td></tr>
+      <tr><td><strong>Orders</strong></td><td><code>/orders</code></td>
+        <td>Liste des commandes clients (client, articles, statut, dates prévue et réelle, montant).</td>
+        <td>Tous</td></tr>
+      <tr><td><strong>Finance (Spending)</strong></td><td><code>/spending</code></td>
+        <td>Revenus et coûts, marge nette, flux mensuel des coûts (achats, opérationnel, main d'œuvre, frais généraux) avec détail par mois, dépenses par catégorie, transactions récentes.</td>
+        <td>Période (calculé côté client)</td></tr>
+      <tr><td><strong>Demand</strong></td><td><code>/demand</code></td>
+        <td>Prévisions de demande regroupées par tendance (hausse, stable, baisse) avec la variation en %.</td>
+        <td>Entrepôt, catégorie (via les SKU de l'inventaire)</td></tr>
+      <tr><td><strong>Reports</strong></td><td><code>/reports</code></td>
+        <td>Performance trimestrielle (commandes, CA, panier moyen, taux de livraison), tendance mensuelle du CA, analyse mois par mois.</td>
+        <td>Aucun</td></tr>
+    </tbody>
+  </table>
+  <h3>Fonctions transverses</h3>
+  <ul>
+    <li><strong>Menu profil</strong> : détails du profil, liste de tâches (ajout, cochage, suppression), déconnexion simulée (<code>alert</code>).</li>
+    <li><strong>Sélecteur de langue</strong> : EN/JA, mémorisé dans <code>localStorage</code> (<code>app-locale</code>). Il traduit aussi les noms de produits, de clients et d'entrepôts.</li>
+    <li><strong>Barre de filtres</strong> globale, partagée par tous les écrans.</li>
+  </ul>
+</section>
+
+<section id="filtres">
+  <h2>3. Système de filtres</h2>
+  <p>L'état des filtres est un <em>singleton</em> réactif (<code>composables/useFilters.js</code>) : un changement est visible sur tous les écrans, qui rechargent leurs données via <code>watch</code>.</p>
+  <table>
+    <thead><tr><th>Filtre</th><th>Valeurs</th><th>Paramètre API</th><th>Comportement serveur</th></tr></thead>
+    <tbody>
+      <tr><td>Période</td><td><code>all</code>, <code>2025-01</code> … <code>2025-12</code></td><td><code>month</code></td><td>Correspondance partielle sur <code>order_date</code>. Les trimestres <code>Q1-2025</code>…<code>Q4-2025</code> sont aussi acceptés par l'API, mais l'UI ne les propose pas.</td></tr>
+      <tr><td>Entrepôt</td><td>San Francisco, London, Tokyo</td><td><code>warehouse</code></td><td>Égalité stricte</td></tr>
+      <tr><td>Catégorie</td><td>circuit boards, sensors, actuators, controllers, power supplies</td><td><code>category</code></td><td>Égalité insensible à la casse</td></tr>
+      <tr><td>Statut</td><td>delivered, shipped, processing, backordered</td><td><code>status</code></td><td>Égalité insensible à la casse</td></tr>
+    </tbody>
+  </table>
+  <div class="flow">
+    <span class="step">FilterBar.vue</span><span class="arrow">&rarr;</span>
+    <span class="step">useFilters (état partagé)</span><span class="arrow">&rarr;</span>
+    <span class="step">api.js (query params, valeurs <code>all</code> omises)</span><span class="arrow">&rarr;</span>
+    <span class="step">FastAPI apply_filters / filter_by_month</span><span class="arrow">&rarr;</span>
+    <span class="step">Validation Pydantic</span><span class="arrow">&rarr;</span>
+    <span class="step">Propriétés computed</span>
+  </div>
+  <p class="muted">L'inventaire n'a pas de dimension temporelle : seuls les filtres entrepôt et catégorie s'y appliquent. Le backlog et les prévisions sont filtrés côté client, en ne gardant que les SKU présents dans l'inventaire filtré.</p>
+</section>
+
+<section id="regles">
+  <h2>4. Règles métier et indicateurs</h2>
+  <table>
+    <thead><tr><th>Indicateur</th><th>Règle</th><th>Où</th></tr></thead>
+    <tbody>
+      <tr><td>Valeur du stock</td><td>&Sigma; <code>quantity_on_hand &times; unit_cost</code></td><td>API <code>/dashboard/summary</code></td></tr>
+      <tr><td>Stock bas</td><td><code>quantity_on_hand &le; reorder_point</code></td><td>API + Inventory</td></tr>
+      <tr><td>Statut de stock</td><td><span class="badge ko">Bas</span> &le; seuil ; <span class="badge warn">Adéquat</span> &le; 1,5 &times; seuil ; <span class="badge ok">En stock</span> au-delà</td><td>Inventory.vue</td></tr>
+      <tr><td>Commandes en attente</td><td>Statut <code>Processing</code> ou <code>Backordered</code></td><td>API</td></tr>
+      <tr><td>Objectif de CA</td><td>800 K$ pour un mois ; 9,6 M$ (12 &times; 800 K$) sur toute l'année</td><td>Dashboard.vue</td></tr>
+      <tr><td>Livraison à l'heure</td><td>Commandes livrées avec <code>actual_delivery &le; expected_delivery</code> / total des livrées</td><td>Dashboard.vue</td></tr>
+      <tr><td>Délai moyen de traitement</td><td>Moyenne en jours entre <code>order_date</code> et <code>actual_delivery</code> (commandes livrées)</td><td>Dashboard.vue</td></tr>
+      <tr><td>Top produits</td><td>Agrégation des lignes de commande par SKU, triée par date de première commande puis par CA ; 12 premiers</td><td>Dashboard.vue</td></tr>
+      <tr><td>Tendance de la demande</td><td>Variation = (prévision &minus; actuel) / actuel ; &plusmn;2 % = stable</td><td>Demand.vue</td></tr>
+      <tr><td>Marge nette</td><td>CA des commandes &minus; (achats + opérationnel + main d'œuvre + frais généraux)</td><td>Spending.vue</td></tr>
+      <tr><td>Trimestriel</td><td>Nombre de commandes, CA, panier moyen, taux de livraison (% <code>Delivered</code>) par trimestre</td><td>API <code>/reports/quarterly</code></td></tr>
+    </tbody>
+  </table>
+  <p class="muted">Valeurs codées en dur dans l'UI : taux de service 96,8 %, commandes 187/200, croissance du CA +15,3 %.</p>
+</section>
+
+<section id="architecture">
+  <h2>5. Architecture technique</h2>
+  <pre>
+ Navigateur (localhost:3000)                     Serveur (localhost:8001)
+ +-----------------------------+   HTTP/JSON    +------------------------------+
+ | Vue 3 + Vue Router + Vite   |  ----------->  | FastAPI + Uvicorn            |
+ |  views/      (6 écrans)     |   axios        |  main.py   (routes, filtres, |
+ |  components/ (modales, UI)  |                |             modèles Pydantic)|
+ |  composables/ (état global) |  <-----------  |  mock_data.py (chargement)   |
+ |  api.js      (client HTTP)  |                |  data/*.json  (en mémoire)   |
+ +-----------------------------+                +------------------------------+
+  </pre>
+  <table>
+    <thead><tr><th>Couche</th><th>Technologies</th><th>Détails</th></tr></thead>
+    <tbody>
+      <tr><td>Frontend</td><td>Vue 3.4 (Composition API), Vue Router 4, Axios, Vite 8</td><td>Graphiques en SVG maison, mise en page en CSS Grid, aucune librairie UI. Node &ge; 20.19.</td></tr>
+      <tr><td>Backend</td><td>Python &ge; 3.11, FastAPI, Pydantic v2, Uvicorn</td><td>CORS ouvert (<code>*</code>). Données chargées une fois au démarrage.</td></tr>
+      <tr><td>Données</td><td>Fichiers JSON</td><td>Aucune persistance ; <code>generate_data.py</code> régénère les jeux de données.</td></tr>
+      <tr><td>Tests</td><td>pytest + FastAPI TestClient</td><td>40 tests backend (<code>tests/backend</code>) : dashboard, inventaire, autres endpoints.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="api">
+  <h2>6. API REST</h2>
+  <p>Base : <code>http://localhost:8001</code> - documentation Swagger sur <code>/docs</code>.</p>
+  <table>
+    <thead><tr><th>Méthode</th><th>Endpoint</th><th>Paramètres</th><th>Réponse</th></tr></thead>
+    <tbody>
+      <tr><td>GET</td><td><code>/api/inventory</code></td><td>warehouse, category</td><td><code>InventoryItem[]</code></td></tr>
+      <tr><td>GET</td><td><code>/api/inventory/{id}</code></td><td>-</td><td><code>InventoryItem</code> ou 404</td></tr>
+      <tr><td>GET</td><td><code>/api/orders</code></td><td>warehouse, category, status, month</td><td><code>Order[]</code></td></tr>
+      <tr><td>GET</td><td><code>/api/orders/{id}</code></td><td>-</td><td><code>Order</code> ou 404</td></tr>
+      <tr><td>GET</td><td><code>/api/dashboard/summary</code></td><td>warehouse, category, status, month</td><td>valeur du stock, stock bas, commandes en attente, backlog, montant des commandes</td></tr>
+      <tr><td>GET</td><td><code>/api/demand</code></td><td>-</td><td><code>DemandForecast[]</code></td></tr>
+      <tr><td>GET</td><td><code>/api/backlog</code></td><td>-</td><td><code>BacklogItem[]</code> + <code>has_purchase_order</code></td></tr>
+      <tr><td>GET</td><td><code>/api/spending/summary</code></td><td>-</td><td>totaux des coûts et variations en %</td></tr>
+      <tr><td>GET</td><td><code>/api/spending/monthly</code></td><td>-</td><td>coûts par mois (Jan…Dec)</td></tr>
+      <tr><td>GET</td><td><code>/api/spending/categories</code></td><td>-</td><td>dépenses par catégorie</td></tr>
+      <tr><td>GET</td><td><code>/api/spending/transactions</code></td><td>-</td><td>transactions récentes</td></tr>
+      <tr><td>GET</td><td><code>/api/reports/quarterly</code></td><td>-</td><td>statistiques par trimestre 2025</td></tr>
+      <tr><td>GET</td><td><code>/api/reports/monthly-trends</code></td><td>-</td><td>commandes et CA par mois</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="donnees">
+  <h2>7. Modèle de données</h2>
+  <table>
+    <thead><tr><th>Fichier</th><th>Volume</th><th>Champs principaux</th></tr></thead>
+    <tbody>
+      <tr><td><code>inventory.json</code></td><td>32 SKU</td><td>id, sku, name, category, warehouse, quantity_on_hand, reorder_point, unit_cost, location, last_updated</td></tr>
+      <tr><td><code>orders.json</code></td><td>250 commandes (janv. à déc. 2025)</td><td>id, order_number, customer, items[sku, name, quantity, unit_price], status, warehouse, category, order_date, expected_delivery, actual_delivery, total_value</td></tr>
+      <tr><td><code>demand_forecasts.json</code></td><td>9</td><td>item_sku, item_name, current_demand, forecasted_demand, trend, period</td></tr>
+      <tr><td><code>backlog_items.json</code></td><td>4</td><td>order_id, item_sku, quantity_needed, quantity_available, days_delayed, priority</td></tr>
+      <tr><td><code>spending.json</code></td><td>3 blocs</td><td>spending_summary, monthly_spending[], category_spending[]</td></tr>
+      <tr><td><code>transactions.json</code></td><td>56</td><td>id, date, description, category, warehouse, amount, vendor, type</td></tr>
+      <tr><td><code>purchase_orders.json</code></td><td>0</td><td>backlog_item_id, supplier_name, quantity, unit_cost, expected_delivery_date, status</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">Si la structure d'un JSON change, il faut mettre à jour le modèle Pydantic correspondant dans <code>main.py</code>. Sinon, les endpoints typés (<code>response_model</code>) échouent à la validation.</p>
+</section>
+
+<section id="frontend">
+  <h2>8. Organisation du frontend</h2>
+  <table>
+    <thead><tr><th>Dossier</th><th>Rôle</th></tr></thead>
+    <tbody>
+      <tr><td><code>src/views/</code></td><td>Écrans routés : Dashboard, Inventory, Orders, Spending, Demand, Reports (+ Backlog.vue, non routé)</td></tr>
+      <tr><td><code>src/components/</code></td><td>FilterBar, LanguageSwitcher, ProfileMenu, modales de détail (Inventory, Product, Backlog, Cost, Profile, Tasks)</td></tr>
+      <tr><td><code>src/composables/</code></td><td><code>useFilters</code> (filtres globaux), <code>useI18n</code> (traductions, devise), <code>useAuth</code> (utilisateur mocké et tâches)</td></tr>
+      <tr><td><code>src/locales/</code></td><td><code>en.js</code>, <code>ja.js</code> ; repli sur l'anglais si une clé manque</td></tr>
+      <tr><td><code>src/utils/currency.js</code></td><td>Formatage USD/JPY et conversion</td></tr>
+      <tr><td><code>src/api.js</code></td><td>Client Axios centralisé (URL de base codée en dur)</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Pattern de réactivité</strong> : les données brutes sont stockées dans des <code>ref</code> (<code>allOrders</code>, <code>inventoryItems</code>…), et toutes les données dérivées (KPI, agrégats, tris) sont des <code>computed</code>.</p>
+</section>
+
+<section id="exploitation">
+  <h2>9. Installation et exploitation</h2>
+<pre># Démarrage complet (macOS/Linux)
+./scripts/start.sh        # arrêt : ./scripts/stop.sh
+
+# Backend
+cd server &amp;&amp; uv sync &amp;&amp; uv run python main.py      # http://localhost:8001
+
+# Frontend
+cd client &amp;&amp; npm install &amp;&amp; npm run dev            # http://localhost:3000
+
+# Tests backend
+cd tests &amp;&amp; uv run --project ../server pytest
+
+# Build de production
+cd client &amp;&amp; npm run build                          # sortie : client/dist/</pre>
+</section>
+
+<section id="ecarts">
+  <h2>10. Points d'attention relevés à l'analyse</h2>
+  <table>
+    <thead><tr><th>Gravité</th><th>Constat</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge ko">Écart</span></td><td>Le front appelle <code>/api/tasks</code> (GET, POST, PATCH, DELETE) et <code>/api/purchase-orders</code> (GET, POST), qui n'existent pas côté serveur (vérifié : 404). Les tâches ajoutées par l'utilisateur ne fonctionnent donc pas, et seules les 4 tâches mockées s'affichent.</td></tr>
+      <tr><td><span class="badge warn">Incohérence</span></td><td>Reports.vue appelle Axios directement avec l'URL en dur au lieu de passer par <code>api.js</code>. Cet écran et Backlog.vue ne sont pas traduits.</td></tr>
+      <tr><td><span class="badge warn">Incohérence</span></td><td>Backlog.vue existe mais n'a pas de route ; le backlog n'est visible que via la carte « ruptures » du Dashboard.</td></tr>
+      <tr><td><span class="badge warn">Incohérence</span></td><td>8 des 9 SKU des prévisions et les 4 SKU du backlog (ex. <code>WDG-001</code>, <code>FLT-405</code>) sont absents de l'inventaire : dès qu'un filtre entrepôt ou catégorie est actif, l'écran Demand et la carte des ruptures sont presque ou totalement vides. Les transactions utilisent des entrepôts « A/B » différents de ceux de l'inventaire.</td></tr>
+      <tr><td><span class="badge info">Info</span></td><td>Le filtre <code>month</code> fait une recherche de sous-chaîne (<code>in</code>) et non une comparaison de préfixe ; le compteur <code>total_backlog_items</code> du résumé ignore les filtres.</td></tr>
+      <tr><td><span class="badge info">Info</span></td><td>Démo uniquement : CORS ouvert, pas d'authentification, données non persistées, taux de change fixe, plusieurs KPI codés en dur.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+
+<footer>Documentation générée à partir de l'analyse du code source - branche <code>new_features</code> - décembre 2026</footer>
+
+</body>
+</html>
